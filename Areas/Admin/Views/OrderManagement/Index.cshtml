@@ -1,0 +1,124 @@
+@model List<Order>
+
+@{
+    ViewData["Title"] = "Quản lý đơn hàng";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0"><i class="fas fa-shopping-cart"></i> Đơn hàng (@ViewBag.TotalOrders)</h4>
+</div>
+
+<!-- Filter by Status -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="btn-group" role="group">
+            <a asp-action="Index" class="btn @(ViewBag.SelectedStatus == null ? "btn-primary" : "btn-outline-primary")">
+                Tất cả
+            </a>
+            <a asp-action="Index" asp-route-status="@OrderStatus.Pending" 
+               class="btn @(ViewBag.SelectedStatus?.ToString() == OrderStatus.Pending.ToString() ? "btn-warning" : "btn-outline-warning")">
+                Chờ xác nhận
+            </a>
+            <a asp-action="Index" asp-route-status="@OrderStatus.Processing" 
+               class="btn @(ViewBag.SelectedStatus?.ToString() == OrderStatus.Processing.ToString() ? "btn-info" : "btn-outline-info")">
+                Đang xử lý
+            </a>
+            <a asp-action="Index" asp-route-status="@OrderStatus.Shipped" 
+               class="btn @(ViewBag.SelectedStatus?.ToString() == OrderStatus.Shipped.ToString() ? "btn-primary" : "btn-outline-primary")">
+                Đang giao
+            </a>
+            <a asp-action="Index" asp-route-status="@OrderStatus.Delivered" 
+               class="btn @(ViewBag.SelectedStatus?.ToString() == OrderStatus.Delivered.ToString() ? "btn-success" : "btn-outline-success")">
+                Đã giao
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Orders Table -->
+<div class="card">
+    <div class="card-body p-0">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Khách hàng</th>
+                            <th>Ngày đặt</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model)
+                        {
+                            <tr>
+                                <td><strong>#@order.OrderId.ToString("D6")</strong></td>
+                                <td>
+                                    @order.User?.FullName<br>
+                                    <small class="text-muted">@order.User?.Email</small>
+                                </td>
+                                <td>@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td><strong class="text-success">@order.TotalAmount.ToString("N0")₫</strong></td>
+                                <td>
+                                    @switch (order.Status)
+                                    {
+                                        case OrderStatus.Pending:
+                                            <span class="badge bg-warning">Chờ xác nhận</span>
+                                            break;
+                                        case OrderStatus.Processing:
+                                            <span class="badge bg-info">Đang xử lý</span>
+                                            break;
+                                        case OrderStatus.Shipped:
+                                            <span class="badge bg-primary">Đang giao</span>
+                                            break;
+                                        case OrderStatus.InDelivery:
+                                            <span class="badge bg-primary">Đang giao</span>
+                                            break;
+                                        case OrderStatus.Delivered:
+                                            <span class="badge bg-success">Đã giao</span>
+                                            break;
+                                        case OrderStatus.Cancelled:
+                                            <span class="badge bg-danger">Đã hủy</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>
+                                    <a asp-action="Details" asp-route-id="@order.OrderId" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i> Xem
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (ViewBag.TotalPages > 1)
+            {
+                <div class="card-footer">
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0 justify-content-center">
+                            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                            {
+                                <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                    <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-status="@ViewBag.SelectedStatus">@i</a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="fas fa-inbox fa-3x mb-3"></i>
+                <p>Chưa có đơn hàng</p>
+            </div>
+        }
+    </div>
+</div>

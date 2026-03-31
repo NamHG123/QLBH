@@ -1,0 +1,165 @@
+@model List<Product>
+
+@{
+    ViewData["Title"] = "Quản lý sản phẩm";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0"><i class="fas fa-box"></i> Sản phẩm (@ViewBag.TotalProducts)</h4>
+    <a asp-action="Create" class="btn btn-success">
+        <i class="fas fa-plus"></i> Thêm sản phẩm
+    </a>
+</div>
+
+<!-- Search & Filter -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" asp-action="Index" class="row g-3">
+            <div class="col-md-5">
+                <input type="text" name="searchTerm" class="form-control" 
+                       placeholder="Tìm theo tên hoặc mô tả..." value="@ViewBag.SearchTerm">
+            </div>
+            <div class="col-md-3">
+                <select name="categoryId" class="form-select">
+                    <option value="">Tất cả danh mục</option>
+                    @foreach (var cat in ViewBag.Categories)
+                    {
+                        <option value="@cat.CategoryId" selected="@(cat.CategoryId == ViewBag.SelectedCategory)">
+                            @cat.Name
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Tìm kiếm
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Xóa lọc</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Products Table -->
+<div class="card">
+    <div class="card-body p-0">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 80px">Hình ảnh</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Danh mục</th>
+                            <th>Giá</th>
+                            <th>Tồn kho</th>
+                            <th>Trạng thái</th>
+                            <th style="width: 150px">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var product in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <img src="@Url.Content(product.ImageUrl ?? "~/images/placeholder.jpg")" 
+                                         alt="@product.Name" 
+                                         class="rounded"
+                                         style="width: 60px; height: 60px; object-fit: cover;"
+                                         onerror="this.src='https://via.placeholder.com/60'">
+                                </td>
+                                <td>
+                                    <strong>@product.Name</strong><br>
+                                    <small class="text-muted">@product.Description?.Substring(0, Math.Min(50, product.Description.Length))...</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">@product.Category?.Name</span>
+                                </td>
+                                <td><strong class="text-success">@product.Price.ToString("N0")₫</strong></td>
+                                <td>
+                                    @if (product.Stock > 10)
+                                    {
+                                        <span class="badge bg-success">@product.Stock</span>
+                                    }
+                                    else if (product.Stock > 0)
+                                    {
+                                        <span class="badge bg-warning">@product.Stock</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Hết hàng</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (product.IsActive)
+                                    {
+                                        <span class="badge bg-success">Hoạt động</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Tạm ngưng</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a asp-action="Edit" asp-route-id="@product.ProductId" 
+                                           class="btn btn-outline-primary" title="Sửa">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@product.ProductId" 
+                                           class="btn btn-outline-danger" title="Xóa">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            @if (ViewBag.TotalPages > 1)
+            {
+                <div class="card-footer">
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0 justify-content-center">
+                            <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                                <a class="page-link" asp-action="Index" 
+                                   asp-route-page="@(ViewBag.CurrentPage - 1)"
+                                   asp-route-categoryId="@ViewBag.SelectedCategory"
+                                   asp-route-searchTerm="@ViewBag.SearchTerm">Trước</a>
+                            </li>
+                            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                            {
+                                <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                    <a class="page-link" asp-action="Index" 
+                                       asp-route-page="@i"
+                                       asp-route-categoryId="@ViewBag.SelectedCategory"
+                                       asp-route-searchTerm="@ViewBag.SearchTerm">@i</a>
+                                </li>
+                            }
+                            <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
+                                <a class="page-link" asp-action="Index" 
+                                   asp-route-page="@(ViewBag.CurrentPage + 1)"
+                                   asp-route-categoryId="@ViewBag.SelectedCategory"
+                                   asp-route-searchTerm="@ViewBag.SearchTerm">Sau</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="fas fa-box-open fa-3x mb-3"></i>
+                <p>Không tìm thấy sản phẩm</p>
+                <a asp-action="Create" class="btn btn-success">
+                    <i class="fas fa-plus"></i> Thêm sản phẩm đầu tiên
+                </a>
+            </div>
+        }
+    </div>
+</div>

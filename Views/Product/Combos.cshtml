@@ -1,0 +1,135 @@
+@model IEnumerable<Combo>
+
+@{
+    ViewData["Title"] = "Combo Tiết Kiệm";
+}
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="bg-light py-3">
+    <div class="container">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Combo tiết kiệm</li>
+        </ol>
+    </div>
+</nav>
+
+<!-- Header Banner -->
+<section class="combo-header bg-gradient-secondary text-white py-5">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-3"><i class="fas fa-gift"></i> Combo Tiết Kiệm</h1>
+        <p class="lead">Mua combo để tiết kiệm hơn! Nhiều ưu đãi hấp dẫn đang chờ bạn</p>
+    </div>
+</section>
+
+<div class="container my-5">
+    @if (Model.Any())
+    {
+        <div class="row g-4">
+            @foreach (var combo in Model)
+            {
+                <div class="col-lg-4 col-md-6">
+                    <div class="product-card h-100">
+                        <div class="position-relative">
+                            <a asp-action="ComboDetails" asp-route-id="@combo.ComboId">
+                                <img src="@Url.Content(combo.ImageUrl ?? "~/images/placeholder.jpg")" 
+                                     alt="@combo.Name" class="w-100"
+                                     onerror="this.src='https://via.placeholder.com/400x300/ff6600/ffffff?text=@combo.Name'">
+                            </a>
+                            <span class="product-badge sale">COMBO</span>
+                        </div>
+                        <div class="product-card-body">
+                            <h4 class="product-name">
+                                <a asp-action="ComboDetails" asp-route-id="@combo.ComboId" class="text-decoration-none text-dark">
+                                    @combo.Name
+                                </a>
+                            </h4>
+                            <p class="text-muted small mb-3">@combo.Description</p>
+                            
+                            <!-- Validity Period -->
+                            <div class="mb-3">
+                                <small class="text-success">
+                                    <i class="far fa-calendar"></i> 
+                                    Có hiệu lực đến: @combo.ValidTo.ToString("dd/MM/yyyy")
+                                </small>
+                            </div>
+
+                            <!-- Price -->
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <div class="product-price mb-0">
+                                        @combo.DiscountPrice.ToString("N0")₫
+                                    </div>
+                                </div>
+                                @if (combo.ValidTo < DateTime.Now.AddDays(7))
+                                {
+                                    <span class="badge bg-warning text-dark">Sắp hết hạn</span>
+                                }
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="d-grid gap-2">
+                                <a asp-action="ComboDetails" asp-route-id="@combo.ComboId" class="btn btn-secondary">
+                                    <i class="fas fa-info-circle"></i> Xem chi tiết
+                                </a>
+                                <button class="btn btn-success btn-add-cart" data-combo-id="@combo.ComboId">
+                                    <i class="fas fa-cart-plus"></i> Thêm vào giỏ
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Pagination -->
+        @if (ViewBag.TotalPages > 1)
+        {
+            <nav class="mt-5">
+                <ul class="pagination justify-content-center">
+                    @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                            <a class="page-link" asp-action="Combos" asp-route-page="@i">@i</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="fas fa-gift fa-5x text-muted mb-3"></i>
+            <h4>Chưa có combo nào</h4>
+            <p class="text-muted">Hãy quay lại sau để xem các combo mới nhất!</p>
+            <a asp-controller="Product" asp-action="Index" class="btn btn-primary">
+                Xem sản phẩm thường
+            </a>
+        </div>
+    }
+</div>
+
+<!-- Benefits -->
+<section class="combo-benefits bg-light py-5">
+    <div class="container">
+        <h3 class="text-center mb-4">Tại sao nên chọn Combo?</h3>
+        <div class="row g-4">
+            <div class="col-md-4 text-center">
+                <i class="fas fa-piggy-bank text-success fa-3x mb-3"></i>
+                <h5>Tiết kiệm chi phí</h5>
+                <p class="text-muted">Giá combo luôn rẻ hơn mua lẻ từng sản phẩm</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <i class="fas fa-utensils text-success fa-3x mb-3"></i>
+                <h5>Đa dạng món ăn</h5>
+                <p class="text-muted">Kết hợp nhiều món yêu thích trong một lần đặt</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <i class="fas fa-clock text-success fa-3x mb-3"></i>
+                <h5>Nhanh chóng tiện lợi</h5>
+                <p class="text-muted">Không cần chọn từng món, tiết kiệm thời gian</p>
+            </div>
+        </div>
+    </div>
+</section>

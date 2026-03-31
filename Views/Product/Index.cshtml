@@ -1,0 +1,193 @@
+@model IEnumerable<Product>
+
+@{
+    ViewData["Title"] = ViewBag.SelectedCategory?.Name ?? "Sản phẩm";
+}
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="bg-light py-3">
+    <div class="container">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+            <li class="breadcrumb-item active" aria-current="page">
+                @(ViewBag.SelectedCategory?.Name ?? "Sản phẩm")
+            </li>
+        </ol>
+    </div>
+</nav>
+
+<div class="container my-5">
+    <div class="row">
+        <!-- Sidebar Filters -->
+        <div class="col-lg-3 col-md-4 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-filter"></i> Bộ lọc</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Index" method="get">
+                        <!-- Categories -->
+                        <div class="mb-4">
+                            <h6 class="fw-bold mb-3">Danh mục</h6>
+                            @if (ViewBag.Categories != null)
+                            {
+                                <div class="list-group">
+                                    <a asp-action="Index" class="list-group-item list-group-item-action @(ViewBag.SelectedCategory == null ? "active" : "")">
+                                        Tất cả sản phẩm
+                                    </a>
+                                    @foreach (var cat in ViewBag.Categories)
+                                    {
+                                        <a asp-action="Index" asp-route-category="@cat.CategoryId" 
+                                           class="list-group-item list-group-item-action @(ViewBag.SelectedCategory?.CategoryId == cat.CategoryId ? "active" : "")">
+                                            @cat.Name
+                                        </a>
+                                    }
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Price Range -->
+                        <div class="mb-4">
+                            <h6 class="fw-bold mb-3">Khoảng giá</h6>
+                            <div class="mb-2">
+                                <input type="number" name="minPrice" class="form-control form-control-sm" placeholder="Từ (₫)" value="@Context.Request.Query["minPrice"]">
+                            </div>
+                            <div class="mb-2">
+                                <input type="number" name="maxPrice" class="form-control form-control-sm" placeholder="Đến (₫)" value="@Context.Request.Query["maxPrice"]">
+                            </div>
+                        </div>
+
+                        <!-- Theme Filter -->
+                        <div class="mb-4">
+                            <h6 class="fw-bold mb-3">Theme</h6>
+                            <select name="theme" class="form-select form-select-sm">
+                                <!option value="">Tất cả</!option>
+                                <!option value="Classic" selected="@(ViewBag.SelectedTheme == "Classic")">Classic</!option>
+                                <!option value="Spicy" selected="@(ViewBag.SelectedTheme == "Spicy")">Spicy</!option>
+                                <!option value="Vegetarian" selected="@(ViewBag.SelectedTheme == "Vegetarian")">Vegetarian</!option>
+                                <!option value="Premium" selected="@(ViewBag.SelectedTheme == "Premium")">Premium</!option>
+                                <!option value="Healthy" selected="@(ViewBag.SelectedTheme == "Healthy")">Healthy</!option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="fas fa-search"></i> Lọc sản phẩm
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="col-lg-9 col-md-8">
+            <!-- Toolbar -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="mb-0">@ViewData["Title"]</h4>
+                    <small class="text-muted">Tìm thấy @Model.Count() sản phẩm</small>
+                </div>
+                <div>
+                    <form asp-action="Index" method="get" class="d-flex align-items-center">
+                        <!-- Preserve existing filters -->
+                        @if (Context.Request.Query["category"].Any())
+                        {
+                            <input type="hidden" name="category" value="@Context.Request.Query["category"]" />
+                        }
+                        @if (Context.Request.Query["theme"].Any())
+                        {
+                            <input type="hidden" name="theme" value="@Context.Request.Query["theme"]" />
+                        }
+                        
+                        <label class="me-2 mb-0 small">Sắp xếp:</label>
+                        <select name="sortBy" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
+                            <!option value="">Mới nhất</!option>
+                            <!option value="price_asc" selected="@(ViewBag.SortBy == "price_asc")">Giá thấp → cao</!option>
+                            <!option value="price_desc" selected="@(ViewBag.SortBy == "price_desc")">Giá cao → thấp</!option>
+                            <!option value="name" selected="@(ViewBag.SortBy == "name")">Tên A-Z</!option>
+                        </select>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Products -->
+            @if (Model.Any())
+            {
+                <div class="row g-4">
+                    @foreach (var product in Model)
+                    {
+                        <div class="col-lg-4 col-md-6 col-sm-6">
+                            <div class="product-card">
+                                <div class="position-relative">
+                                    <a asp-action="Details" asp-route-id="@product.ProductId">
+                                        <img src="@Url.Content(product.ImageUrl ?? "~/images/placeholder.jpg")" alt="@product.Name" onerror="this.src='https://via.placeholder.com/300x220/28a745/ffffff?text=@product.Name'">
+                                    </a>
+                                    @if (product.Stock < 10)
+                                    {
+                                        <span class="product-badge sale">Sale</span>
+                                    }
+                                    else if (product.Theme == "Premium")
+                                    {
+                                        <span class="product-badge new">Premium</span>
+                                    }
+                                </div>
+                                <div class="product-card-body">
+                                    <h5 class="product-name">
+                                        <a asp-action="Details" asp-route-id="@product.ProductId" class="text-decoration-none text-dark">
+                                            @product.Name
+                                        </a>
+                                    </h5>
+                                    <p class="text-muted small mb-2">
+                                        <i class="fas fa-tag"></i> @product.Category?.Name
+                                    </p>
+                                    <div class="product-price">
+                                        @product.Price.ToString("N0")₫
+                                    </div>
+                                    <div class="d-flex align-items-center mb-2">
+                                        <small class="text-muted">
+                                            <i class="fas fa-box"></i> Còn @product.Stock sản phẩm
+                                        </small>
+                                    </div>
+                                    <button class="btn btn-success btn-add-cart" data-product-id="@product.ProductId">
+                                        <i class="fas fa-cart-plus"></i> Thêm vào giỏ
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Pagination -->
+                @if (ViewBag.TotalPages > 1)
+                {
+                    <nav class="mt-5">
+                        <ul class="pagination justify-content-center">
+                            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                            {
+                                <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                    <a class="page-link" asp-action="Index" 
+                                       asp-route-page="@i"
+                                       asp-route-category="@Context.Request.Query["category"]"
+                                       asp-route-theme="@Context.Request.Query["theme"]"
+                                       asp-route-minPrice="@Context.Request.Query["minPrice"]"
+                                       asp-route-maxPrice="@Context.Request.Query["maxPrice"]"
+                                       asp-route-sortBy="@Context.Request.Query["sortBy"]">
+                                        @i
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-box-open fa-5x text-muted mb-3"></i>
+                    <h5>Không tìm thấy sản phẩm</h5>
+                    <p class="text-muted">Vui lòng thử lại với bộ lọc khác</p>
+                    <a asp-action="Index" class="btn btn-primary">Xem tất cả sản phẩm</a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

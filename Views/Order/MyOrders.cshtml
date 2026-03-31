@@ -1,0 +1,174 @@
+@model List<Order>
+
+@{
+    ViewData["Title"] = "Đơn hàng của tôi";
+    var currentStatus = ViewBag.CurrentStatus as string;
+    var currentPage = (int)ViewBag.CurrentPage;
+    var totalPages = (int)ViewBag.TotalPages;
+}
+
+@using ASM_FOOD.Models.Entities
+
+<div class="container my-5">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-shopping-bag"></i> Đơn hàng của tôi</h2>
+        <a asp-controller="Product" asp-action="Index" class="btn btn-success">
+            <i class="fas fa-plus"></i> Mua sắm thêm
+        </a>
+    </div>
+
+    <!-- Filter Tabs -->
+    <ul class="nav nav-pills mb-4">
+        <li class="nav-item">
+            <a class="nav-link @(string.IsNullOrEmpty(currentStatus) ? "active" : "")" 
+               asp-action="MyOrders">
+                Tất cả
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(currentStatus == "Pending" ? "active" : "")" 
+               asp-action="MyOrders" asp-route-status="Pending">
+                <i class="fas fa-clock text-warning"></i> Chờ xử lý
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(currentStatus == "Processing" ? "active" : "")" 
+               asp-action="MyOrders" asp-route-status="Processing">
+                <i class="fas fa-spinner text-info"></i> Đang xử lý
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(currentStatus == "Shipped" ? "active" : "")" 
+               asp-action="MyOrders" asp-route-status="Shipped">
+                <i class="fas fa-truck text-primary"></i> Đang giao
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(currentStatus == "Delivered" ? "active" : "")" 
+               asp-action="MyOrders" asp-route-status="Delivered">
+                <i class="fas fa-check-circle text-success"></i> Đã giao
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(currentStatus == "Cancelled" ? "active" : "")" 
+               asp-action="MyOrders" asp-route-status="Cancelled">
+                <i class="fas fa-times-circle text-danger"></i> Đã hủy
+            </a>
+        </li>
+    </ul>
+
+    <!-- Orders List -->
+    @if (Model.Any())
+    {
+        foreach (var order in Model)
+        {
+            <div class="card shadow-sm mb-3">
+                <div class="card-header bg-light">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h6 class="mb-0">
+                                Đơn hàng #@order.OrderId.ToString("D6")
+                                <small class="text-muted ms-2">
+                                    <i class="far fa-calendar"></i> @order.OrderDate.ToString("dd/MM/yyyy HH:mm")
+                                </small>
+                            </h6>
+                        </div>
+                        <div class="col-md-4 text-md-end mt-2 mt-md-0">
+                            @switch (order.Status)
+                            {
+                                case OrderStatus.Pending:
+                                    <span class="badge bg-warning"><i class="fas fa-clock"></i> Chờ xử lý</span>
+                                    break;
+                                case OrderStatus.Processing:
+                                    <span class="badge bg-info"><i class="fas fa-spinner"></i> Đang xử lý</span>
+                                    break;
+                                case OrderStatus.Shipped:
+                                    <span class="badge bg-primary"><i class="fas fa-truck"></i> Đang giao</span>
+                                    break;
+                                case OrderStatus.Delivered:
+                                    <span class="badge bg-success"><i class="fas fa-check-circle"></i> Đã giao</span>
+                                    break;
+                                case OrderStatus.Cancelled:
+                                    <span class="badge bg-danger"><i class="fas fa-times-circle"></i> Đã hủy</span>
+                                    break;
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <!-- Order Items Preview -->
+                            <div class="mb-2">
+                                @foreach (var item in order.OrderDetails.Take(3))
+                                {
+                                    <div class="d-inline-flex align-items-center me-3 mb-2">
+                                        <img src="@Url.Content(item.Product?.ImageUrl ?? "~/images/placeholder.jpg")" 
+                                             alt="@item.Product?.Name" 
+                                             class="rounded me-2" 
+                                             style="width: 40px; height: 40px; object-fit: cover;"
+                                             onerror="this.src='https://via.placeholder.com/40'">
+                                        <small>@item.Product?.Name x @item.Quantity</small>
+                                    </div>
+                                }
+                                @if (order.OrderDetails.Count > 3)
+                                {
+                                    <small class="text-muted">và @(order.OrderDetails.Count - 3) sản phẩm khác</small>
+                                }
+                            </div>
+                            <p class="text-muted small mb-0">
+                                <i class="fas fa-map-marker-alt"></i> @order.DeliveryAddress
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                            <h5 class="text-danger mb-3">@order.TotalAmount.ToString("N0")₫</h5>
+                            <a asp-action="OrderDetails" asp-route-id="@order.OrderId" class="btn btn-sm btn-outline-success">
+                                <i class="fas fa-eye"></i> Xem chi tiết
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Pagination -->
+        @if (totalPages > 1)
+        {
+            <nav aria-label="Order pagination">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="MyOrders" asp-route-status="@currentStatus" asp-route-page="@(currentPage - 1)">
+                            Trước
+                        </a>
+                    </li>
+                    @for (int i = 1; i <= totalPages; i++)
+                    {
+                        <li class="page-item @(i == currentPage ? "active" : "")">
+                            <a class="page-link" asp-action="MyOrders" asp-route-status="@currentStatus" asp-route-page="@i">@i</a>
+                        </li>
+                    }
+                    <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                        <a class="page-link" asp-action="MyOrders" asp-route-status="@currentStatus" asp-route-page="@(currentPage + 1)">
+                            Sau
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    }
+    else
+    {
+        <!-- Empty State -->
+        <div class="card shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-shopping-bag fa-5x text-muted mb-4"></i>
+                <h4 class="text-muted mb-3">Chưa có đơn hàng nào</h4>
+                <p class="text-muted">Bạn chưa có đơn hàng nào @(!string.IsNullOrEmpty(currentStatus) ? "với trạng thái này" : "").</p>
+                <a asp-controller="Product" asp-action="Index" class="btn btn-success btn-lg mt-3">
+                    <i class="fas fa-shopping-cart"></i> Bắt đầu mua sắm
+                </a>
+            </div>
+        </div>
+    }
+</div>

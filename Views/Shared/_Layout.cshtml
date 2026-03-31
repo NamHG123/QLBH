@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Sun Smart Food</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <!-- Top Header -->
+    <div class="top-header bg-success text-white py-2">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <small><i class="fas fa-phone"></i> Hotline: 03636 43823 | <i class="fas fa-envelope"></i> contact@sunsmartfood.vn</small>
+                </div>
+                <div class="col-md-6 text-end">
+                    <small><i class="fas fa-truck"></i> Miễn phí vận chuyển cho đơn hàng từ 200K</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Header -->
+    <header class="main-header bg-white shadow-sm sticky-top">
+        <div class="container">
+            <nav class="navbar navbar-expand-lg navbar-light py-2">
+                <div class="container-fluid">
+                    <!-- Logo -->
+                    <a class="navbar-brand d-flex align-items-center me-0" asp-controller="Home" asp-action="Index">
+                        <img src="~/images/logo-sun-smart.png" alt="Sun Smart Food">
+                    </a>
+
+                    <!-- Search Bar (Desktop) -->
+                    <div class="search-container ms-2 d-none d-lg-flex" style="max-width: 400px; flex: 1;">
+                        <form asp-controller="Product" asp-action="Search" method="get" class="w-100">
+                            <div class="input-group input-group-sm">
+                                <input type="text" name="keyword" class="form-control" placeholder="Tìm kiếm sản phẩm..." aria-label="Search">
+                                <button class="btn btn-success" type="submit">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Right Side Icons -->
+                    <div class="d-flex align-items-center gap-2">
+                        <!-- Cart -->
+                        <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-success btn-sm position-relative">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="d-none d-md-inline ms-1">Giỏ hàng</span>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="cart-count" style="font-size: 0.7rem;">
+                                0
+                            </span>
+                        </a>
+
+                        <!-- Mobile Toggle -->
+                        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+
+                        <!-- User Menu -->
+                        <div class="collapse navbar-collapse" id="navbarNav">
+                            <ul class="navbar-nav ms-auto">
+                                <partial name="_LoginPartial" />
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Navigation Menu -->
+            <nav class="navbar navbar-expand-lg navbar-light border-top">
+                <div class="container-fluid">
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold" asp-controller="Home" asp-action="Index">
+                                <i class="fas fa-home"></i> Trang chủ
+                            </a>
+                        </li>
+                        @await Component.InvokeAsync("CategoryMenu")
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold" asp-controller="Product" asp-action="Combos">
+                                <i class="fas fa-gift"></i> Combo tiết kiệm
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold text-danger" asp-controller="Product" asp-action="Sale">
+                                <i class="fas fa-fire"></i> Khuyến mãi
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold" asp-controller="Home" asp-action="About">
+                                <i class="fas fa-info-circle"></i> Về chúng tôi
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold" asp-controller="Home" asp-action="Contact">
+                                <i class="fas fa-phone"></i> Liên hệ
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main role="main" class="pb-3">
+        @RenderBody()
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer bg-dark text-white mt-5">
+        <div class="container py-5">
+            <div class="row">
+                <!-- Company Info -->
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <h5 class="text-success mb-3">Sun Smart Food</h5>
+                    <p class="text-white-50">
+                        Chuỗi thực phẩm tiện lợi hàng đầu Việt Nam, cam kết mang đến sản phẩm chất lượng, an toàn và dinh dưỡng.
+                    </p>
+                    <div class="social-links mt-3">
+                        <a href="#" class="text-white me-3"><i class="fab fa-facebook fa-2x"></i></a>
+                        <a href="#" class="text-white me-3"><i class="fab fa-instagram fa-2x"></i></a>
+                        <a href="#" class="text-white me-3"><i class="fab fa-youtube fa-2x"></i></a>
+                        <a href="#" class="text-white"><i class="fab fa-tiktok fa-2x"></i></a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <h5 class="text-success mb-3">Liên kết</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-white-50 text-decoration-none">Giới thiệu</a></li>
+                        <li><a href="#" class="text-white-50 text-decoration-none">Sản phẩm</a></li>
+                        <li><a href="#" class="text-white-50 text-decoration-none">Khuyến mãi</a></li>
+                        <li><a href="#" class="text-white-50 text-decoration-none">Tin tức</a></li>
+                        <li><a href="#" class="text-white-50 text-decoration-none">Liên hệ</a></li>
+                    </ul>
+                </div>
+
+                <!-- Customer Support -->
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h5 class="text-success mb-3">Hỗ trợ khách hàng</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-phone text-success"></i>
+                            <span class="text-white-50 ms-2">1900 6750</span>
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-envelope text-success"></i>
+                            <span class="text-white-50 ms-2">contact@sunsmartfood.vn</span>
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-map-marker-alt text-success"></i>
+                            <span class="text-white-50 ms-2">123 Nguyễn Văn Linh, Q.7, TP.HCM</span>
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-clock text-success"></i>
+                            <span class="text-white-50 ms-2">8:00 - 22:00 (Hàng ngày)</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Payment Methods -->
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h5 class="text-success mb-3">Phương thức thanh toán</h5>
+                    <div class="payment-methods">
+                        <img src="https://via.placeholder.com/60x40/ffffff/000000?text=VISA" alt="Visa" class="me-2 mb-2 bg-white p-1 rounded">
+                        <img src="https://via.placeholder.com/60x40/ffffff/000000?text=MC" alt="MasterCard" class="me-2 mb-2 bg-white p-1 rounded">
+                        <img src="https://via.placeholder.com/60x40/ffffff/000000?text=ATM" alt="ATM" class="me-2 mb-2 bg-white p-1 rounded">
+                        <img src="https://via.placeholder.com/60x40/ffffff/000000?text=MoMo" alt="MoMo" class="me-2 mb-2 bg-white p-1 rounded">
+                        <img src="https://via.placeholder.com/60x40/ffffff/000000?text=ZaloPay" alt="ZaloPay" class="me-2 mb-2 bg-white p-1 rounded">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Copyright -->
+        <div class="bg-black py-3">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-6 text-center text-md-start">
+                        <p class="mb-0 text-white-50">&copy; 2026 Sun Smart Food. All rights reserved.</p>
+                    </div>
+                    <div class="col-md-6 text-center text-md-end">
+                        <a href="#" class="text-white-50 text-decoration-none me-3">Điều khoản</a>
+                        <a href="#" class="text-white-50 text-decoration-none">Chính sách bảo mật</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,263 @@
+@model List<CartItemViewModel>
+
+@{
+    ViewData["Title"] = "Giỏ hàng";
+    var total = Model.Sum(item => item.SubTotal);
+}
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="bg-light py-3">
+    <div class="container">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Giỏ hàng</li>
+        </ol>
+    </div>
+</nav>
+
+<div class="container my-5">
+    <h2 class="mb-4"><i class="fas fa-shopping-cart"></i> Giỏ hàng của bạn</h2>
+
+    @if (Model.Any())
+    {
+        <div class="row">
+            <!-- Cart Items -->
+            <div class="col-lg-8">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th scope="col">Sản phẩm</th>
+                                        <th scope="col">Đơn giá</th>
+                                        <th scope="col">Số lượng</th>
+                                        <th scope="col">Thành tiền</th>
+                                        <th scope="col"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cart-body">
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr data-product-id="@item.ProductId">
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <img src="@Url.Content(item.ImageUrl ?? "~/images/placeholder.jpg")" 
+                                                         alt="@item.ProductName" 
+                                                         class="rounded me-3" 
+                                                         style="width: 80px; height: 80px; object-fit: cover;"
+                                                         onerror="this.src='https://via.placeholder.com/80x80'">
+                                                    <div>
+                                                        <h6 class="mb-0">@item.ProductName</h6>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="price-value">@item.Price.ToString("N0")</span>₫
+                                            </td>
+                                            <td>
+                                                <div class="input-group input-group-sm" style="width: 130px;">
+                                                    <button class="btn btn-outline-secondary btn-sm btn-decrease" type="button" style="padding: 0.25rem 0.5rem;">
+                                                        <i class="fas fa-minus" style="font-size: 0.7rem;"></i>
+                                                    </button>
+                                                    <input type="number" class="form-control form-control-sm text-center quantity-input" 
+                                                           value="@item.Quantity" min="1" readonly
+                                                           style="border-left: 0; border-right: 0; font-size: 0.875rem; padding: 0.25rem; max-width: 50px;">
+                                                    <button class="btn btn-outline-secondary btn-sm btn-increase" type="button" style="padding: 0.25rem 0.5rem;">
+                                                        <i class="fas fa-plus" style="font-size: 0.7rem;"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <strong class="text-danger subtotal-value">@item.SubTotal.ToString("N0")</strong>₫
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-danger btn-remove" title="Xóa">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="d-flex justify-content-between">
+                    <a asp-controller="Product" asp-action="Index" class="btn btn-outline-primary">
+                        <i class="fas fa-arrow-left"></i> Tiếp tục mua sắm
+                    </a>
+                    <button class="btn btn-outline-danger" id="btn-clear-cart">
+                        <i class="fas fa-trash-alt"></i> Xóa toàn bộ giỏ hàng
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cart Summary -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Tổng đơn hàng</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Tạm tính:</span>
+                            <strong id="cart-subtotal">@total.ToString("N0")₫</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Phí vận chuyển:</span>
+                            <strong id="shipping-fee">
+                                @(total >= 200000 ? "Miễn phí" : "30,000₫")
+                            </strong>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-4">
+                            <strong>Tổng cộng:</strong>
+                            <h4 class="text-danger mb-0" id="cart-total">
+                                @((total + (total >= 200000 ? 0 : 30000)).ToString("N0"))₫
+                            </h4>
+                        </div>
+
+                        <div class="alert alert-info small" role="alert">
+                            @if (total >= 200000)
+                            {
+                                <text><i class="fas fa-check-circle"></i> Bạn được miễn phí vận chuyển!</text>
+                            }
+                            else
+                            {
+                                var needed = 200000 - total;
+                                <text><i class="fas fa-info-circle"></i> Mua thêm @needed.ToString("N0")₫ để được miễn phí ship</text>
+                            }
+                        </div>
+
+                        <a asp-controller="Order" asp-action="Checkout" class="btn btn-success w-100 btn-lg mb-2">
+                            <i class="fas fa-credit-card"></i> Thanh toán
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Empty Cart -->
+        <div class="text-center py-5">
+            <i class="fas fa-shopping-cart fa-5x text-muted mb-4"></i>
+            <h3>Giỏ hàng trống</h3>
+            <p class="text-muted mb-4">Bạn chưa có sản phẩm nào trong giỏ hàng</p>
+            <a asp-controller="Product" asp-action="Index" class="btn btn-success btn-lg">
+                <i class="fas fa-shopping-bag"></i> Mua sắm ngay
+            </a>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Increase quantity
+            $('.btn-increase').on('click', function() {
+                const row = $(this).closest('tr');
+                const productId = row.data('product-id');
+                const input = row.find('.quantity-input');
+                const newQuantity = parseInt(input.val()) + 1;
+                
+                updateCartItem(productId, newQuantity, row);
+            });
+
+            // Decrease quantity
+            $('.btn-decrease').on('click', function() {
+                const row = $(this).closest('tr');
+                const productId = row.data('product-id');
+                const input = row.find('.quantity-input');
+                const currentQuantity = parseInt(input.val());
+                
+                if (currentQuantity > 1) {
+                    updateCartItem(productId, currentQuantity - 1, row);
+                }
+            });
+
+            // Remove item
+            $('.btn-remove').on('click', function() {
+                if (confirm('Bạn có chắc muốn xóa sản phẩm này?')) {
+                    const row = $(this).closest('tr');
+                    const productId = row.data('product-id');
+                    removeCartItem(productId, row);
+                }
+            });
+
+            // Clear cart
+            $('#btn-clear-cart').on('click', function() {
+                if (confirm('Bạn có chắc muốn xóa toàn bộ giỏ hàng?')) {
+                    clearCart();
+                }
+            });
+
+            function updateCartItem(productId, quantity, row) {
+                $.ajax({
+                    url: '/Cart/UpdateCart',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ productId: productId, quantity: quantity }),
+                    success: function(response) {
+                        if (response.success) {
+                            const price = parseFloat(row.find('.price-value').text().replace(/,/g, ''));
+                            const subtotal = price * quantity;
+                            
+                            row.find('.quantity-input').val(quantity);
+                            row.find('.subtotal-value').text(subtotal.toLocaleString('vi-VN'));
+                            
+                            updateCartSummary(response.total);
+                            updateCartCount();
+                        }
+                    }
+                });
+            }
+
+            function removeCartItem(productId, row) {
+                $.ajax({
+                    url: '/Cart/RemoveFromCart',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ productId: productId }),
+                    success: function(response) {
+                        if (response.success) {
+                            row.fadeOut(300, function() {
+                                $(this).remove();
+                                if ($('#cart-body tr').length === 0) {
+                                    location.reload();
+                                } else {
+                                    updateCartSummary(response.total);
+                                    updateCartCount();
+                                }
+                            });
+                        }
+                    }
+                });
+            }
+
+            function clearCart() {
+                $.ajax({
+                    url: '/Cart/ClearCart',
+                    type: 'POST',
+                    success: function(response) {
+                        if (response.success) {
+                            location.reload();
+                        }
+                    }
+                });
+            }
+
+            function updateCartSummary(subtotal) {
+                const shippingFee = subtotal >= 200000 ? 0 : 30000;
+                const total = subtotal + shippingFee;
+                
+                $('#cart-subtotal').text(subtotal.toLocaleString('vi-VN') + '₫');
+                $('#shipping-fee').text(shippingFee === 0 ? 'Miễn phí' : shippingFee.toLocaleString('vi-VN') + '₫');
+                $('#cart-total').text(total.toLocaleString('vi-VN') + '₫');
+            }
+        });
+    </script>
+}

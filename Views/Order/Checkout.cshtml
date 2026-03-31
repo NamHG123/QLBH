@@ -1,0 +1,168 @@
+@model CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Thanh toán";
+}
+
+<div class="container my-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Cart" asp-action="Index">Giỏ hàng</a></li>
+            <li class="breadcrumb-item active">Thanh toán</li>
+        </ol>
+    </nav>
+
+    <h2 class="mb-4"><i class="fas fa-shopping-bag"></i> Thanh toán đơn hàng</h2>
+
+    <div class="row">
+        <!-- Checkout Form -->
+        <div class="col-lg-7 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-truck"></i> Thông tin giao hàng</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Checkout" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <!-- Delivery Address -->
+                        <div class="mb-3">
+                            <label asp-for="DeliveryAddress" class="form-label fw-bold">
+                                <i class="fas fa-map-marker-alt"></i> Địa chỉ giao hàng
+                            </label>
+                            <textarea asp-for="DeliveryAddress" class="form-control" rows="3" placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố"></textarea>
+                            <span asp-validation-for="DeliveryAddress" class="text-danger"></span>
+                        </div>
+
+                        <!-- Notes -->
+                        <div class="mb-3">
+                            <label asp-for="Notes" class="form-label fw-bold">
+                                <i class="fas fa-sticky-note"></i> Ghi chú (tùy chọn)
+                            </label>
+                            <textarea asp-for="Notes" class="form-control" rows="2" placeholder="Ví dụ: Gọi trước khi giao, giao giờ hành chính..."></textarea>
+                        </div>
+
+                        <!-- Payment Method - Fixed binding -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-credit-card"></i> Phương thức thanh toán
+                            </label>
+                            
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="PaymentMethod" id="payVietQR" value="VietQR">
+                                <label class="form-check-label" for="payVietQR">
+                                    <i class="fas fa-qrcode text-primary"></i> <strong>VietQR</strong> - Quét mã QR thanh toán
+                                </label>
+                                <small class="d-block text-muted ms-4">Chuyển khoản qua MBBank, tự động xác nhận</small>
+                            </div>
+                            
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="PaymentMethod" id="payMoMo" value="MoMo">
+                                <label class="form-check-label" for="payMoMo">
+                                    <i class="fas fa-mobile-alt text-danger"></i> <strong>MoMo</strong> - Thanh toán qua ví MoMo
+                                </label>
+                                <small class="d-block text-muted ms-4">Quét mã QR hoặc nhập số điện thoại MoMo</small>
+                            </div>
+                            
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="PaymentMethod" id="payCOD" value="COD" checked>
+                                <label class="form-check-label" for="payCOD">
+                                    <i class="fas fa-money-bill-wave text-success"></i> <strong>COD</strong> - Thanh toán khi nhận hàng
+                                </label>
+                                <small class="d-block text-muted ms-4">Trả tiền mặt cho shipper</small>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success btn-lg flex-fill">
+                                <i class="fas fa-check-circle"></i> Đặt hàng
+                            </button>
+                            <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                                <i class="fas fa-arrow-left"></i> Quay lại
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm sticky-top" style="top: 100px; z-index: 100;">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-receipt"></i> Đơn hàng của bạn</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Cart Items -->
+                    @if (Model.Cart?.Items != null && Model.Cart.Items.Any())
+                    {
+                        <div class="mb-3" style="max-height: 300px; overflow-y: auto;">
+                            @foreach (var item in Model.Cart.Items)
+                            {
+                                <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                                    <img src="@Url.Content(item.ImageUrl ?? "~/images/placeholder.jpg")" 
+                                         alt="@item.ProductName" 
+                                         class="rounded me-3" 
+                                         style="width: 60px; height: 60px; object-fit: cover;"
+                                         onerror="this.src='https://via.placeholder.com/60'">
+                                    <div class="flex-fill">
+                                        <h6 class="mb-1">@item.ProductName</h6>
+                                        <small class="text-muted">
+                                            @item.Price.ToString("N0")₫ × @item.Quantity
+                                        </small>
+                                    </div>
+                                    <div class="text-end">
+                                        <strong>@item.SubTotal.ToString("N0")₫</strong>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                            var subtotal = Model.Cart.Items.Sum(i => i.SubTotal);
+                            var shippingFee = subtotal >= 200000 ? 0 : 30000;
+                            var total = subtotal + shippingFee;
+
+
+                        <!-- Order Totals -->
+                        <div class="border-top pt-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Tạm tính:</span>
+                                <strong>@subtotal.ToString("N0")₫</strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Phí vận chuyển:</span>
+                                <strong class="@(shippingFee == 0 ? "text-success" : "")">
+                                    @(shippingFee == 0 ? "Miễn phí" : shippingFee.ToString("N0") + "₫")
+                                </strong>
+                            </div>
+                            @if (subtotal < 200000)
+                            {
+                                <div class="alert alert-info small">
+                                    <i class="fas fa-info-circle"></i>
+                                    Mua thêm <strong>@((200000 - subtotal).ToString("N0"))₫</strong> để được miễn phí ship
+                                </div>
+                            }
+                            <div class="d-flex justify-content-between mb-0 pt-2 border-top">
+                                <span class="h5 mb-0">Tổng cộng:</span>
+                                <span class="h5 mb-0 text-danger">@total.ToString("N0")₫</span>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-shopping-cart fa-3x mb-3"></i>
+                            <p>Giỏ hàng trống</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

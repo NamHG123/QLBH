@@ -1,0 +1,168 @@
+@model Combo
+
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="bg-light py-3">
+    <div class="container">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a asp-action="Combos">Combo</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+        </ol>
+    </div>
+</nav>
+
+<div class="container my-5">
+    <div class="row">
+        <!-- Combo Image -->
+        <div class="col-lg-6 mb-4">
+            <div class="bg-white p-4 rounded shadow-sm">
+                <img src="@Url.Content(Model.ImageUrl ?? "~/images/placeholder.jpg")" 
+                     alt="@Model.Name" class="img-fluid rounded"
+                     onerror="this.src='https://via.placeholder.com/600x400/ff6600/ffffff?text=@Model.Name'">
+            </div>
+        </div>
+
+        <!-- Combo Info -->
+        <div class="col-lg-6">
+            <span class="badge bg-danger mb-3">COMBO ƯU ĐÃI</span>
+            <h1 class="h2 fw-bold mb-3">@Model.Name</h1>
+            
+      <p class="lead text-muted mb-4">@Model.Description</p>
+
+            <!-- Price Section -->
+            <div class="price-section bg-light p-4 rounded mb-4">
+                <h3 class="text-danger fw-bold mb-2">
+                    @Model.DiscountPrice.ToString("N0")₫
+                </h3>
+                <div class="text-muted">
+                    <i class="far fa-calendar"></i> Có hiệu lực từ @Model.ValidFrom.ToString("dd/MM/yyyy") đến @Model.ValidTo.ToString("dd/MM/yyyy")
+                </div>
+            </div>
+
+            <!-- Add to Cart -->
+            <div class="mb-4">
+                <div class="row g-3 align-items-center mb-3">
+                    <div class="col-auto">
+                        <label class="col-form-label fw-bold">Số lượng:</label>
+                    </div>
+                    <div class="col-auto">
+                        <div class="input-group" style="width: 150px;">
+                            <button class="btn btn-outline-secondary" type="button" id="btn-decrease">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                            <input type="number" class="form-control text-center" id="quantity" value="1" min="1">
+                            <button class="btn btn-outline-secondary" type="button" id="btn-increase">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-success btn-lg w-100" id="btn-add-to-cart" data-combo-id="@Model.ComboId">
+                    <i class="fas fa-cart-plus"></i> Thêm Combo vào giỏ hàng
+                </button>
+            </div>
+
+            <!-- Benefits -->
+            <div class="alert alert-success">
+                <h6 class="fw-bold mb-2"><i class="fas fa-check-circle"></i> Ưu điểm của combo này:</h6>
+                <ul class="mb-0 ps-4">
+                    <li>Tiết kiệm chi phí so với mua lẻ</li>
+                    <li>Bữa ăn đầy đủ và cân bằng dinh dưỡng</li>
+                    <li>Phù hợp cho cả gia đình hoặc nhóm bạn</li>
+                    <li>Giao hàng nhanh, đóng gói cẩn thận</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Combo Products -->
+    <section class="combo-products mt-5 pt-5 border-top">
+        <h3 class="section-title mb-4">Sản phẩm trong Combo</h3>
+        
+        @if (Model.ComboProducts != null && Model.ComboProducts.Any())
+        {
+            <div class="row g-4">
+                @foreach (var comboProduct in Model.ComboProducts)
+                {
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <div class="card h-100 shadow-sm">
+                            <img src="@Url.Content(comboProduct.Product.ImageUrl ?? "~/images/placeholder.jpg")" 
+                                 class="card-img-top" alt="@comboProduct.Product.Name"
+                                 onerror="this.src='https://via.placeholder.com/300x200/28a745/ffffff?text=@comboProduct.Product.Name'">
+                            <div class="card-body">
+                                <h6 class="card-title">@comboProduct.Product.Name</h6>
+                                <p class="text-muted small mb-2">@comboProduct.Product.Category?.Name</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="badge bg-success">x@comboProduct.Quantity</span>
+                                    <span class="text-muted small">@comboProduct.Product.Price.ToString("N0")₫</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Savings Calculation -->
+            <div class="mt-4 p-4 bg-light rounded">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <h5 class="fw-bold mb-2">Tính toán tiết kiệm</h5>
+                        @{
+                            var totalOriginal = Model.ComboProducts.Sum(cp => cp.Product.Price * cp.Quantity);
+                            var savings = totalOriginal - Model.DiscountPrice;
+                            var savingsPercent = (savings / totalOriginal) * 100;
+                        }
+                        <p class="text-muted mb-0">
+                            Giá gốc: <span class="text-decoration-line-through">@totalOriginal.ToString("N0")₫</span><br>
+                            Giá combo: <span class="text-danger fw-bold">@Model.DiscountPrice.ToString("N0")₫</span><br>
+                            Tiết kiệm: <span class="text-success fw-bold">@savings.ToString("N0")₫ (@savingsPercent.ToString("F1")%)</span>
+                        </p>
+                    </div>
+                    <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                        <i class="fas fa-piggy-bank fa-4x text-success"></i>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted">Thông tin sản phẩm trong combo đang được cập nhật.</p>
+        }
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        // Quantity controls
+        const quantityInput = document.getElementById('quantity');
+        const btnDecrease = document.getElementById('btn-decrease');
+        const btnIncrease = document.getElementById('btn-increase');
+        const btnAddToCart = document.getElementById('btn-add-to-cart');
+
+        btnDecrease.addEventListener('click', function() {
+            let value = parseInt(quantityInput.value);
+            if (value > 1) {
+                quantityInput.value = value - 1;
+            }
+        });
+
+        btnIncrease.addEventListener('click', function() {
+            let value = parseInt(quantityInput.value);
+            quantityInput.value = value + 1;
+        });
+
+        // Add combo to cart
+        btnAddToCart.addEventListener('click', function() {
+            const comboId = this.getAttribute('data-combo-id');
+            const quantity = parseInt(quantityInput.value);
+            
+            // TODO: Implement add combo to cart
+            showToast('Đã thêm combo vào giỏ hàng!', 'success');
+        });
+    </script>
+}

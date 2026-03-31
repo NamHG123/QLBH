@@ -1,0 +1,35 @@
+@model IEnumerable<ASM_FOOD.Models.Entities.Category>
+
+<li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle fw-semibold" href="#" id="categoriesDropdown" role="button" data-bs-toggle="dropdown">
+        <i class="fas fa-th-large"></i> Danh mục
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="categoriesDropdown">
+        @foreach (var category in Model)
+        {
+            var icon = category.Name switch
+            {
+                var name when name.Contains("Thịt") => "🥩",
+                var name when name.Contains("Gia vị") => "🧂",
+                var name when name.Contains("Cá") || name.Contains("Hải sản") => "🐟",
+                var name when name.Contains("Đồ uống") || name.Contains("Nước") => "🥤",
+                var name when name.Contains("Bánh") || name.Contains("Kẹo") => "🍪",
+                var name when name.Contains("Đồ khô") => "🌾",
+                var name when name.Contains("Rau") || name.Contains("Củ") => "🥬",
+                _ => "📦"
+            };
+            
+            <li>
+                <a class="dropdown-item" asp-controller="Product" asp-action="Index" asp-route-category="@category.CategoryId">
+                    @icon @category.Name
+                </a>
+            </li>
+        }
+        <li><hr class="dropdown-divider"></li>
+        <li>
+            <a class="dropdown-item fw-bold text-success" asp-controller="Product" asp-action="Index">
+                <i class="fas fa-th"></i> Xem tất cả
+            </a>
+        </li>
+    </ul>
+</li>
